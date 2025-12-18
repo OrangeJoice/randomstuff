@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Browser</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Arial, sans-serif;
+    }
+
+    #toolbar {
+      padding: 8px;
+      background: #f0f0f0;
+      border-bottom: 1px solid #ccc;
+    }
+
+    #urlBar {
+      width: 100%;
+      padding: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    #webview {
+      width: 100%;
+      height: calc(100% - 50px);
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toolbar">
+    <input
+      id="urlBar"
+      type="text"
+      placeholder="Search or enter address"
+    />
+  </div>
+
+  <iframe
+    id="webview"
+    src="https://duckduckgo.com"
+  ></iframe>
+
+  <script>
+    const urlBar = document.getElementById("urlBar");
+    const webview = document.getElementById("webview");
+
+    function looksLikeURL(text) {
+      return text.includes(".") && !text.includes(" ");
+    }
+
+    function loadText() {
+      let text = urlBar.value.trim();
+      let url;
+
+      if (looksLikeURL(text)) {
+        if (!text.startsWith("http://") && !text.startsWith("https://")) {
+          text = "https://" + text;
+        }
+        url = text;
+      } else {
+        const query = encodeURIComponent(text);
+        url = "https://duckduckgo.com/?q=" + query;
+      }
+
+      webview.src = url;
+    }
+
+    // Press Enter to navigate
+    urlBar.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        loadText();
+      }
+    });
+
+    // Update URL bar when iframe changes (limited by browser security)
+    webview.addEventListener("load", () => {
+      try {
+        urlBar.value = webview.contentWindow.location.href;
+      } catch {
+        // Cross-origin restriction — ignore
+      }
+    });
+  </script>
+
+</body>
+</html>
+
+
